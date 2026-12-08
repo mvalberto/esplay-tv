@@ -131,6 +131,7 @@ const EsplayReportDialog = () => {
 							})}
 						</div>
 						<SpottableInput
+							spotlightId="esplay-report-note"
 							className={css.input}
 							type="text"
 							placeholder={$L('Details (optional)')}
