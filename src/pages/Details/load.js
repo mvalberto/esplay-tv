@@ -250,8 +250,10 @@ export const loadLists = async (data, { set, get, alive, collection, wantsCollec
   if (t === 'BoxSet') {
     collection.titles = { fetched: 0, more: false, loading: false }
     const titles = collection.titles
+    // EsPlay: the whole list without the viewer's played state, which Emby works out for a series by
+    // walking its episodes: Netflix's 1,340 titles took 33 s instead of 0.7 s.
     const [collectionData, firstPage] = await Promise.all([
-      api.getItems({ ParentId: id, ...COLLECTION_TITLES_QUERY, Fields: 'PrimaryImageAspectRatio,ProductionYear,ProviderIds' }).catch(() => null),
+      api.getItems({ ParentId: id, ...COLLECTION_TITLES_QUERY, Fields: 'PrimaryImageAspectRatio,ProductionYear,ProviderIds', EnableUserData: false }).catch(() => null),
       readCollectionTitles(titles, id, data),
     ])
     if (!alive()) return

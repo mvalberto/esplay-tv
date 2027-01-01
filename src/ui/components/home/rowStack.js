@@ -5,6 +5,7 @@ import { homeLook, rowBox } from './look.js'
 import { shapeRow } from './cards.js'
 import { shapeTileRow, tileRowBox } from './tileCards.js'
 import { shapeWatchingRow, watchingRowBox } from './WatchingNowRow.jsx'
+import { isLiveRow, liveRowBox, shapeLiveRow } from '../../../esplay/LiveCard.jsx'
 import { createCardPreview } from './cardPreview.js'
 import { rowSettings, rowTypeId, showsBand } from '../../../utils/homeRowTypes.js'
 import { getBackdropId, getBackdropTag, getImageUrl } from '../../../utils/helpers.js'
@@ -74,8 +75,9 @@ export const shapeRows = (rows, s, rt, lookOf) =>
     if (kept && kept.look === L) return kept.row
     const tiles = r.isTileRow || r.isGameRow
     const watching = r.isWatchingNowRow
-    const row = tiles ? shapeTileRow(r, L, st) : watching ? shapeWatchingRow(r, L, st) : r.isPlaceholder ? { ...r, cards: [], seeAll: null } : shapeRow(r, L, st)
-    row.box = tiles ? tileRowBox(row, st) : watching ? watchingRowBox(row, L) : rowBox(row, L, st)
+    const live = isLiveRow(r)
+    const row = live ? shapeLiveRow(r) : tiles ? shapeTileRow(r, L, st) : watching ? shapeWatchingRow(r, L, st) : r.isPlaceholder ? { ...r, cards: [], seeAll: null } : shapeRow(r, L, st)
+    row.box = live ? liveRowBox(row, L) : tiles ? tileRowBox(row, st) : watching ? watchingRowBox(row, L) : rowBox(row, L, st)
     row.look = L
     row.band = showsBand(rt, id)
     shapedRows.set(r, { look: L, row })

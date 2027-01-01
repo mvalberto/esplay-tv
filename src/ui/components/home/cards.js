@@ -243,9 +243,7 @@ export const classicCard = (it, i, { s, cardType, imageType, hideProgress, hideC
   const isBanner = type === 'banner' && cardType !== 'square' && cardType !== 'circle'
   // A guide gives films a poster and shows a wide image, both as the program's Primary, so a program
   // takes the shape of its picture.
-  // EsPlay: on Home they are all wide, so the row stays even.
-  const live = !plain && isLiveTvProgram(it)
-  const programRatio = live ? 16 / 9 : isLiveTvProgram(it) && !isBanner && it.PrimaryImageAspectRatio > 0 ? it.PrimaryImageAspectRatio : 0
+  const programRatio = isLiveTvProgram(it) && !isBanner && it.PrimaryImageAspectRatio > 0 ? it.PrimaryImageAspectRatio : 0
   // A Home poster row has no episode poster to show, so it takes the series poster, as Core does.
   // Rows off Home keep the episode still.
   const seriesArt = s.useSeriesThumbnails || (!plain && type === 'poster' && cardType === 'portrait')
@@ -284,15 +282,6 @@ export const classicCard = (it, i, { s, cardType, imageType, hideProgress, hideC
   else if (it.Type === 'Audio' && it.AlbumId && it.AlbumPrimaryImageTag) image = getImageUrl(serverUrl, it.AlbumId, 'Primary', { tag: it.AlbumPrimaryImageTag, maxHeight: 300, quality: 80 })
   else if (externalPoster) image = toAbsoluteImageUrl(externalPoster, serverUrl)
 
-  // A program airing now: its wide picture, its poster, or its channel's logo.
-  const liveLogo = live && !tags.Thumb && !tags.Primary
-  if (live) {
-    const art = tags.Thumb ? 'Thumb' : 'Primary'
-    image = liveLogo
-      ? it.ChannelPrimaryImageTag && getImageUrl(serverUrl, it.ChannelId, 'Primary', { tag: it.ChannelPrimaryImageTag, maxWidth: 400, quality: 90 })
-      : getImageUrl(serverUrl, it.Id, art, { tag: tags[art], maxWidth: 480, quality: 80 })
-  }
-
   const title = it.Type === 'Episode' || it.Type === 'Season' ? it.SeriesName || it.Name || '' : it.Name || ''
   const code = it.Type === 'Episode' ? seasonEpisodeCode(it) : ''
   // Without a code the episode's name still goes under the series name.
@@ -310,7 +299,7 @@ export const classicCard = (it, i, { s, cardType, imageType, hideProgress, hideC
         : ''
   // Home's cards give a movie or series its year as the second line. Elsewhere it's the subtitle.
   const year = !plain && (it.Type === 'Movie' || it.Type === 'Series') && it.ProductionYear ? String(it.ProductionYear) : ''
-  const second = (it._calendarDate && it.Subtitle) || (live && it.ChannelName) || year || it.Subtitle || ''
+  const second = (it._calendarDate && it.Subtitle) || year || it.Subtitle || ''
   const line1 = isBanner ? [title, episodeInfo || musicInfo || it.Subtitle].filter(Boolean).join('  •  ') : title
   const line2 = isBanner ? '' : episodeInfo || musicInfo || second
   // Off Home a series name heads an episode or season in 600, any other title in 500.
@@ -324,7 +313,7 @@ export const classicCard = (it, i, { s, cardType, imageType, hideProgress, hideC
     w: size.width,
     h: size.height,
     image: image || '',
-    contain: liveLogo || type === 'logo' || it.Type === 'Studio' || it.Type === 'Network',
+    contain: type === 'logo' || it.Type === 'Studio' || it.Type === 'Network',
     genre: it.Type === 'Genre' || it.Type === 'MusicGenre' ? (it.Name || '').toUpperCase() : '',
     genreSize: Math.min(24, Math.max(14, size.width * (14 / 200))),
     name: (it.Name || '').toUpperCase(),

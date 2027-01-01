@@ -52,7 +52,9 @@ const RESUME_LIMIT = 12
 const NEXT_UP_LIMIT = 24
 const LATEST_LIMIT = 16
 const PICKED_ROW_LIMIT = 40
-const EXCLUDED_COLLECTION_TYPES = ['boxsets', 'books', 'musicvideos', 'homevideos', 'photos']
+// EsPlay: the same libraries the other apps leave out, so Conciertos (musicvideos) shows and Live TV
+// doesn't: Emby answers a Latest query on its view with series from the other libraries.
+const EXCLUDED_COLLECTION_TYPES = ['boxsets', 'livetv', 'playlists', 'books', 'photos', 'homevideos']
 
 const FAVORITES = {
   favoriteMovies: { title: () => $L('Favorite Movies'), types: 'Movie', type: 'poster' },
@@ -401,7 +403,7 @@ const LOADERS = {
       { ...lib, Name: $L('Live TV'), Type: 'CollectionFolder', isLibraryTile: true },
       ...tags.map((tag) => ({ Id: tag.Id, Name: tag.Name, Type: 'CollectionFolder', ImageTags: tag.ImageTags || {}, isLibraryTile: true, esplayTagId: tag.Id })),
     ]
-    return [row('livetv', $L('Live TV'), items, 'landscape', { isLiveTvRow: true })]
+    return [row('livetv', $L('Tags'), items, 'landscape', { isLiveTvRow: true })]
   },
   'latest-media': async (ctx) => {
     const hideWatched = ctx.s.hideWatchedInRecentRows === true
@@ -745,6 +747,13 @@ export const homeSections = (s) => {
 export const planHomeRows = (libraries, tried = null) => {
   const s = tried || settings.all()
   const { sections, charts, calendarIds, calendarsMerged } = homeSections(s)
+  // EsPlay: On Now takes the earlier of the two live TV places, with the tags right below it.
+  const live = ['onnow', 'livetv'].map((id) => sections.findIndex((x) => x.id === id))
+  if (live[0] >= 0 && live[1] >= 0) {
+    const pair = live.map((i) => sections[i])
+    live.sort((a, b) => b - a).forEach((i) => sections.splice(i, 1))
+    sections.splice(live[1], 0, ...pair)
+  }
   const audioSort = apiSortBy(s.audioRowsSortBy || 'SortName')
   const ctx = {
     s,
@@ -832,7 +841,7 @@ const SECTION_TITLES = {
   audioplaylists: () => $L('Music Playlists'),
   resumeaudio: () => $L('Continue Listening'),
   activerecordings: () => $L('Recordings'),
-  livetv: () => $L('Live TV'),
+  livetv: () => $L('Tags'),
   onnow: () => $L('On Now'),
   mdblist_watching_now: () => $L('Watching on MDBList'),
   seasonal: () => $L('Seasonal Row'),

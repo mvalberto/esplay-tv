@@ -67,8 +67,8 @@ export const decodeRowTypes = (text, idFromServer = (id) => id) => {
   return readRowTypes({ all: json.all, rows }) || undefined
 }
 
-// EsPlay: the channel tags and what airs now are wide cards, with the program's details above them.
-const LIVE_ROWS = { livetv: { type: 'classic', details: false, imageType: 'thumb' }, onnow: { type: 'classic', details: true, imageType: 'thumb' } }
+// EsPlay: the channel tags and what airs now have cards of their own (esplay/LiveCard.jsx).
+const LIVE_ROWS = { livetv: { type: 'modern', details: false }, onnow: { type: 'modern', details: false } }
 const entryFor = (rt, id) => LIVE_ROWS[id] || rt.rows[id] || {}
 
 export const followsAll = (rt, id) => !entryFor(rt, id).type

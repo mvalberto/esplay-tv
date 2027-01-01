@@ -1,6 +1,7 @@
 import $L from '../../../services/i18n.js'
 import { For, Show, batch, createEffect, createMemo, createSelector, createSignal, on, onCleanup, untrack } from 'solid-js'
 import ModernCard from './ModernCard.jsx'
+import LiveCard from '../../../esplay/LiveCard.jsx'
 import ClassicCard from './ClassicCard.jsx'
 import CarouselPanel, { panelBackdrop } from './CarouselPanel.jsx'
 import RatingsRow from './RatingsRow.jsx'
@@ -378,6 +379,7 @@ export default function MediaRow(props) {
                 <For each={shown()}>
                   {(c) => {
                     const mine = () => isCur(c.idx) && focused()
+                    if (c.live) return <LiveCard card={c} x={c.x} look={L()} onPointerClick={pick(c.idx)} />
                     return (
                       <ModernCard
                         card={c}

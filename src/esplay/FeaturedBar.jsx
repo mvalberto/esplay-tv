@@ -3,7 +3,8 @@
 // and how long it has left. Its trailer plays behind the same shades, and the text steps back to the
 // title and the marks. ui/components/home/bars.js mounts it as the 'moonfin' style, EsPlay's only one.
 import $L from '../services/i18n.js'
-import { For, Index, createEffect, createMemo, createSignal, onCleanup, untrack } from 'solid-js'
+import { Index, createEffect, createMemo, createSignal, onCleanup, untrack } from 'solid-js'
+import Shade, { SHADE_ART, SHADE_BOTTOM } from './Shade.jsx'
 import { createBarContext } from '../ui/components/home/barContext.js'
 import { createSlideshow } from '../ui/components/home/slideshow.js'
 import { TITLE_SHADOW, backdropOf, breakable, logoOf, metaParts } from '../ui/components/home/barKit.js'
@@ -27,10 +28,7 @@ const MARK_ON = 64
 const NEW_FOR_DAYS = 30
 const EMPTY = {}
 const COVER = { resizeMode: { type: 'cover' } }
-// Where each shade's strips meet and how opaque the page's color is there, from the left or from the bottom.
-const SHADE_ART = [[0, 'ff'], [0.1, 'ff'], [0.28, 'a6'], [0.46, '40'], [0.62, '00']]
 const SHADE_VIDEO = [[0, 'ff'], [0.22, 'c0'], [0.42, '40'], [0.6, '00']]
-const SHADE_BOTTOM = [[0, 'ff'], [0.06, 'ff'], [0.28, '80'], [0.55, '00']]
 const MOVE = { duration: 400, easing: 'ease' }
 
 const isRecent = (it) => {
@@ -108,21 +106,6 @@ export default function FeaturedBar(props) {
     return out
   })
   const bg = (alpha) => hex(theme().background.slice(0, 7) + alpha)
-  // Plain quads with their ends colored, which cost an old TV less than a gradient shader.
-  const Shade = (p) => (
-    <view alpha={p.alpha}>
-      <For each={p.stops.slice(1)}>
-        {([at, to], i) => {
-          const [from, was] = p.stops[i()]
-          return p.up ? (
-            <view y={1080 * (1 - at)} width={1920} height={1080 * (at - from)} colorTop={bg(to)} colorBottom={bg(was)} />
-          ) : (
-            <view x={p.x + p.w * from} width={p.w * (at - from)} height={1080} colorLeft={bg(was)} colorRight={bg(to)} />
-          )
-        }}
-      </For>
-    </view>
-  )
   const moveY = () => tx({ y: MOVE, alpha: MOVE })
   const Text = (p) => (
     <text fontFamily={fontFor(p.text, p.weight)} lineHeight={p.size * 1.35} fontSize={p.size} maxWidth={TEXT_W} maxLines={1} color={p.color} {...p}>
@@ -158,9 +141,9 @@ export default function FeaturedBar(props) {
         <view x={ART_X} width={ART_W} height={1080} src={backdrop() || undefined} textureOptions={COVER} alpha={backdrop() ? 1 : 0.001} />
       </view>
       <view width={1} height={1} alpha={0.001} src={pending()} onEvent={{ loaded: pendingLoaded, failed: pendingLoaded }} />
-      <Shade x={ART_X} w={ART_W} stops={SHADE_ART} alpha={active() ? 0 : 1} />
-      <Shade x={0} w={1920} stops={SHADE_VIDEO} alpha={active() ? 1 : 0} />
-      <Shade up stops={SHADE_BOTTOM} alpha={1} />
+      <Shade x={ART_X} w={ART_W} h={1080} stops={SHADE_ART} alpha={active() ? 0 : 1} />
+      <Shade w={1920} h={1080} stops={SHADE_VIDEO} alpha={active() ? 1 : 0} />
+      <Shade up w={1920} h={1080} stops={SHADE_BOTTOM} />
 
       <view x={x()} y={badgesY()} transition={moveY()} alpha={active() ? 0 : 1}>
         <view width={badgeW() + 24} height={36} borderRadius={6} color={hex(RED)} alpha={isRecent(item()) ? 1 : 0.001}>

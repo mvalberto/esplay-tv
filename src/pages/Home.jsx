@@ -5,6 +5,7 @@ import { barComponent } from '../ui/components/home/bars.js'
 import StackBackdrop from '../ui/components/home/StackBackdrop.jsx'
 import HomeRows from '../ui/components/home/HomeRows.jsx'
 import DetailSection from '../ui/components/home/DetailSection.jsx'
+import BrowseHero, { HERO_H, heroFrame } from '../esplay/BrowseHero.jsx'
 import HomeSkeleton, { skeletonBoxes } from '../ui/components/home/HomeSkeleton.jsx'
 import WatchPartyAlert from '../ui/components/home/WatchPartyAlert.jsx'
 import { ALERT_MS, alertOf, createPartyRooms, partiesEnabled, partyRowOf } from '../ui/components/home/partyRooms.js'
@@ -148,6 +149,9 @@ function FullHome(props) {
     const node = rowsList()
     return !!((node && all[node.cur()]) || all[0]).band
   }
+  // EsPlay: over Modern rows the top of Home shows the title under the remote, and its preview plays
+  // there rather than in the card.
+  const hero = () => mode() === 'rows' && look().style === 'modern' && !bandRow()
   const band = createMemo(
     () => {
       const L = look()
@@ -155,6 +159,7 @@ function FullHome(props) {
       if (mode() === 'rows') {
         // Under Classic's info area the rows start below it, and with the top bar keep its 130px clearance.
         if (bandRow()) return infoBand(left)
+        if (hero()) return { y: HERO_H, h: 1080 - HERO_H, padTop: 0, pin: 0 }
         const y = left ? 42 : 130
         return { y, h: 1080 - y, padTop: 0, pin: 0 }
       }
@@ -175,10 +180,11 @@ function FullHome(props) {
     undefined,
     { equals: sameBand },
   )
-  const firstMargin = () => (mode() === 'bar' && (rowPeek() || barStyle() === 'banner') ? 0 : 40)
+  const firstMargin = () => (hero() ? 0 : mode() === 'bar' && (rowPeek() || barStyle() === 'banner') ? 0 : 40)
   // The card previews stop whenever the rows leave the screen (the bar, another page).
   const rowPreview = createRowPreview(() => active() && mode() === 'rows')
   const { previewKey, cardHole } = rowPreview
+  const onCardPreview = (key, card, rect) => rowPreview.onCardPreview(key, card, card && (() => (hero() ? heroFrame(look().left) : rect())))
   // Every bar but Aya clears the page for its trailer. Aya's plays in its frame, so the page keeps
   // its backdrop and leaves only the frame's rounded rect clear.
   const bgClear = () => trailerOn() && !hole() && !cardHole()
@@ -193,7 +199,7 @@ function FullHome(props) {
   })
   // No backdrop while the bar is up, except behind the Aya frame, which floats in the page.
   const backdrop = () => {
-    if (mode() === 'bar' && barStyle() !== 'aya') return ''
+    if ((mode() === 'bar' && barStyle() !== 'aya') || hero()) return ''
     return backdropFor(backItem())
   }
 
@@ -926,6 +932,11 @@ function FullHome(props) {
       </view>
 
       <view>
+        <Show when={!loading()}>
+          <BrowseHero item={backItem()} visible={hero()} playing={!!previewKey()} left={look().left} color={look().holeCorner} />
+        </Show>
+      </view>
+      <view>
         <Show when={hasBand() && !loading()}>
           <DetailSection ref={(n) => (detail = n)} visible={mode() === 'rows' && bandRow()} left={look().left} onFocusedItemChange={setBackItem} />
         </Show>
@@ -938,13 +949,13 @@ function FullHome(props) {
             look={look()}
             band={band()}
             firstMargin={firstMargin()}
-            preview={previewKey()}
+            preview={hero() ? '' : previewKey()}
             alpha={rowsAlpha()}
             onRowFocus={onRowFocus}
             onRowSelect={onRowSelect}
             onRowSeeAll={onRowSeeAll}
             onRowLoadMore={onRowLoadMore}
-            onCardPreview={rowPreview.onCardPreview}
+            onCardPreview={onCardPreview}
             onRowsNear={(cur) => {
               touched = true
               loadNear(cur)

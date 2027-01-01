@@ -141,9 +141,19 @@ export const byLastPlayedDesc = (a, b) => {
 export const mergeResponses = (responses, {sortBy, sortOrder, limit, merge} = {}) => {
 	const items = [];
 	let total = 0;
+	// EsPlay: a collection holding titles from several libraries comes back once per library;
+	// keep it once.
+	const seen = new Set();
 	(responses || []).forEach((response) => {
-		(response?.Items || []).forEach((item) => items.push(item));
 		total += Number(response?.TotalRecordCount) || 0;
+		(response?.Items || []).forEach((item) => {
+			if (item?.Id && seen.has(item.Id)) {
+				total--;
+				return;
+			}
+			if (item?.Id) seen.add(item.Id);
+			items.push(item);
+		});
 	});
 
 	if (responses && responses.length > 1) {

@@ -20,7 +20,8 @@ const bandsAround = (h) => {
 }
 
 const cornersOf = (h) => {
-  if (!h) return []
+  // A frame with square corners says so with a radius of 0.
+  if (!h || h.r === 0) return []
   const r = h.r || 18
   return [
     { k: 'tl', x: h.x, y: h.y, hx: 0, hy: 0 },
