@@ -44,7 +44,7 @@ export default function ProfileCarousel(props) {
   const items = () => props.items || []
   const sel = () => clampIndex(cur(), items().length)
   const hero = () => items()[sel()] || null
-  const c = () => props.colors || { accent: '#00a4dc', base: '#ffffff', badgeInk: '#04131a' }
+  const c = () => props.colors || { accent: '#e71414', base: '#ffffff', badgeInk: '#04131a' }
   // `roboto` keeps the text in Roboto under a theme with a font of its own.
   const face = (str, weight) => (props.roboto ? rowFont(str, weight) : fontFor(str, weight))
   const lh = () => props.lineH || 33

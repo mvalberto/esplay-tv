@@ -26,10 +26,10 @@ export default function NavAvatar(props) {
         width={64}
         height={64}
         borderRadius={32}
-        colorTl={0x00a4dcff}
-        colorTr={0x008ec9ff}
-        colorBl={0x008ec9ff}
-        colorBr={0x0077b6ff}
+        colorTl={0xe71414ff}
+        colorTr={0xc81010ff}
+        colorBl={0xc81010ff}
+        colorBr={0xa90c0cff}
         alpha={avatar() ? 0 : props.opacity}
       >
         <text

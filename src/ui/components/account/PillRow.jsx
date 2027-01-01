@@ -24,7 +24,7 @@ export default function PillRow(props) {
   const isCur = createSelector(() => (focused() ? cur() : -1))
   const font = () => uiFont('medium')
   const pills = () => props.pills || []
-  const c = () => props.colors || { accent: '#00a4dc', base: '#ffffff' }
+  const c = () => props.colors || { accent: '#e71414', base: '#ffffff' }
   const laid = createMemo(() => {
     measured()
     const list = pills().map((p) => ({ p, w: 2 * BORDER + 2 * PAD + (p.icon ? ICON + ICON_GAP : 0) + textWidth(p.label, FONT, 'medium') }))

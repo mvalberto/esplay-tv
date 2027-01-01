@@ -200,7 +200,7 @@ function InlineKeyboard(props) {
               width={k().w}
               height={84}
               borderRadius={12}
-              color={on() ? '#ffffffff' : k().k === '#shift' && shift() ? '#00a4dcff' : '#ffffff1f'}
+              color={on() ? '#ffffffff' : k().k === '#shift' && shift() ? '#e71414ff' : '#ffffff1f'}
             >
               <text x={k().w / 2} y={26.75} mountX={0.5} fontFamily={font} fontSize={30} color={ink()} alpha={k().icon ? 0 : 1}>
                 {k().label || ' '}

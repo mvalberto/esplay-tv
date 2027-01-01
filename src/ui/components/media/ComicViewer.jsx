@@ -301,7 +301,7 @@ export default function ComicViewer(props) {
               const tg = () => toggles()[i]
               return (
                 <view x={tg().x} y={915} width={72} height={72}>
-                  <view width={72} height={72} borderRadius={36} color={tg().on ? '#00a4dc' : '#ffffff24'} />
+                  <view width={72} height={72} borderRadius={36} color={tg().on ? '#e71414' : '#ffffff24'} />
                   <view width={72} height={72} borderRadius={36} color={CLEAR} border={{ width: 4, color: hex('#ffffff') }} alpha={inBars() && bar() === i ? 1 : 0} />
                   <view x={18} y={18} width={36} height={36} src={'icons/' + tg().icon + '.webp'} color={tg().on ? '#ffffff' : '#ffffffb3'} />
                 </view>

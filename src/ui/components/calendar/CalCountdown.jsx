@@ -109,7 +109,7 @@ export default function CalCountdown(props) {
   const st = reactive({
     shown: false,
     pg: '#101010',
-    ring: '#00a4dc',
+    ring: '#e71414',
     fill: '#ffffff',
     ink: '#000000de',
     pl: 0,

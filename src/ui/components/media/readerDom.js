@@ -45,7 +45,7 @@ export const readerCss = ({ accent, accentA30, onSurface }) => `
 .brv-scrubber:focus .brv-track{background:rgba(255,255,255,0.4)}
 .brv-scrubber:focus .brv-thumb{-webkit-transform:scale(1.5);transform:scale(1.5)}
 .brv-track{position:relative;height:8px;border-radius:4px;background:rgba(255,255,255,0.25)}
-.brv-fill{position:absolute;top:0;bottom:0;left:0;border-radius:4px;background:#00a4dc}
+.brv-fill{position:absolute;top:0;bottom:0;left:0;border-radius:4px;background:#e71414}
 .brv-thumb{position:absolute;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:#fff;-webkit-transition:-webkit-transform 0.12s ease;transition:transform 0.12s ease}
 .brv-scrubLabel{display:-webkit-flex;display:flex;-webkit-justify-content:space-between;justify-content:space-between;margin-top:10px;color:rgba(255,255,255,0.85);font-size:22px}
 .brv-panel{position:absolute;top:0;right:0;bottom:0;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;width:760px;padding:32px;box-sizing:border-box;background:#121418;border-left:1px solid rgba(255,255,255,0.12)}
@@ -56,10 +56,10 @@ export const readerCss = ({ accent, accentA30, onSurface }) => `
 .brv-empty{padding:16px 8px;color:rgba(255,255,255,0.6);font-size:22px}
 .brv-choice{margin:0 12px 12px 0;padding:10px 20px;line-height:30.8px;border:2px solid transparent;border-radius:999px;background:rgba(255,255,255,0.08);color:#fff;font-size:22px;outline:none}
 .brv-choice:focus{border-color:#fff}
-.brv-choiceOn{background:#00a4dc}
+.brv-choiceOn{background:#e71414}
 .brv-swatch{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;width:64px;height:64px;padding:0;box-sizing:border-box;border:3px solid rgba(255,255,255,0.2);border-radius:50%;font-size:22px;font-weight:600}
 .brv-swatch:focus{border-color:#fff;-webkit-transform:scale(1.08);transform:scale(1.08)}
-.brv-swatch.brv-choiceOn{box-shadow:0 0 0 3px #00a4dc}
+.brv-swatch.brv-choiceOn{box-shadow:0 0 0 3px #e71414}
 .brv-settingRow{margin-bottom:12px}
 .brv-settingLabel{margin-bottom:10px;color:rgba(255,255,255,0.55);font-size:16px;font-weight:600;letter-spacing:0.8px;text-transform:uppercase}
 .brv-settingChoices{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-align-items:center;align-items:center}

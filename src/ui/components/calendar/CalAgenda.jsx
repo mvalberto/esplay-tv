@@ -37,7 +37,7 @@ let returnTo = null
 export default function CalAgenda(props) {
   const st = reactive({
     pg: '#101010',
-    ring: '#00a4dc',
+    ring: '#e71414',
     fill: '#ffffff',
     ink: '#000000de',
     pl: 0,

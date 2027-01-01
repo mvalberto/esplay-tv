@@ -24,7 +24,7 @@ const empty = () => ({ src: '', x: 0, y: 0, w: 1920, h: 1080, a: 0 })
 const FADE = { alpha: { duration: 1000, easing: 'ease-in-out' } }
 const SPINNER_EDGE = { width: 3, color: hex('#ffffff26') }
 const FAIL_EDGE = { width: 3, color: hex('#ffffff66') }
-const BUTTON_EDGE = { width: 3, color: hex('#00a4dc') }
+const BUTTON_EDGE = { width: 3, color: hex('#e71414') }
 
 const photoUrl = (it) =>
   getImageUrl(it._serverUrl || getServerUrl(), it.Id, 'Primary', { maxWidth: 1920, maxHeight: 1080, quality: 90 }) || ''

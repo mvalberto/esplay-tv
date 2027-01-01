@@ -37,7 +37,7 @@
 	},
 	"kepler": {
 		"projectType": "application",
-		"appName": "Moonfin",
+		"appName": "EsPlay",
 		"targets": ["tv"]
 	},
 	"overrides": {
