@@ -268,10 +268,7 @@ export const labelImage = (text, size, spacing, face) =>
     const ctx = canvas.getContext('2d')
     ctx.font = measure.font
     ctx.textBaseline = 'alphabetic'
-    const fill = ctx.createLinearGradient(0, 0, w, 0)
-    fill.addColorStop(0, '#aa5cc3')
-    fill.addColorStop(1, '#00a4dc')
-    ctx.fillStyle = fill
+    ctx.fillStyle = '#ffffff'
     // Each letter at the width of the run before it, so kerning stays as CSS has it.
     const baseline = Math.round(0.927734 * size)
     for (let i = 0; i < text.length; i++) ctx.fillText(text.charAt(i), measure.measureText(text.slice(0, i)).width + spacing * i, baseline)

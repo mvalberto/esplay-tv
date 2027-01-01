@@ -2,14 +2,14 @@
 // scripts/bootPage.mjs picking the bundle at launch.
 //
 // The release flavor (the default) carries the earlier Moonfin TV app's identity from packaging/,
-// org.moonfin.webos with its Luna service and MoonfinApp.moonfin with its Smart Hub service, so it
+// org.moonfin.webos with its Luna service and EsPlayTVes.EsPlay with its Smart Hub service, so it
 // installs over that app and keeps its storage. MOONFIN_FLAVOR=test keeps the side-by-side ids
-// (org.moonfin.solidtv, MnfnSolid1.Moonfin) and "SolidTV" in the title.
+// (org.moonfin.solidtv, EsPlayTst1.EsPlay) and "SolidTV" or "Pruebas" in the title.
 //
 //   node scripts/package.mjs webos|tizen [--modern <dist>] [--legacy <dist>] [--unsigned]
 //
 // The dists default to dist/<platform>-modern and dist/<platform>-legacy. Tizen signs with the
-// Tizen CLI profile TIZEN_SIGN_PROFILE, by default Moonfin. --unsigned zips the wgt without the
+// Tizen CLI profile TIZEN_SIGN_PROFILE, by default EsPlay. --unsigned zips the wgt without the
 // Tizen CLI, as CI makes releases: a Samsung certificate only covers the TVs registered on it, so
 // each user's own tooling signs the release.
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
@@ -62,7 +62,9 @@ const stage = (headFirst) => {
   for (const name of readdirSync(join(modern, 'assets'))) {
     if (!existsSync(join(dir, 'assets', name))) cpSync(join(modern, 'assets', name), join(dir, 'assets', name))
   }
-  const html = combine(pages[0], pages[1], { headFirst, boot: ota ? OTA_BOOT : '' })
+  // EsPlay's boot intro covers the screen while the bundle loads.
+  const splash = readFileSync(join(root, 'src/esplay/boot-splash.html'), 'utf8')
+  const html = combine(pages[0], pages[1], { headFirst, boot: ota ? OTA_BOOT : '' }).replace('<body>', () => `<body>\n${splash}`)
   writeFileSync(join(dir, 'index.html'), html)
   return dir
 }
@@ -117,17 +119,14 @@ if (target === 'webos') {
   cpSync(join(meta, 'service'), join(dir, 'service'), { recursive: true })
   let config = readFileSync(join(meta, 'config.xml'), 'utf8').replace(/(<widget\b[^>]*\bversion=")[^"]*/, `$1${version}`)
   if (test) {
-    config = swap(config, 'id="http://moonfin.org/tizen"', 'id="http://moonfin.org/solidtv"')
-    config = swap(config, 'id="MoonfinApp.moonfin" package="MoonfinApp"', 'id="MnfnSolid1.Moonfin" package="MnfnSolid1"')
-    config = swap(config, 'id="MoonfinApp.service"', 'id="MnfnSolid1.service"')
-    config = swap(config, '<name>Moonfin</name>', '<name>Moonfin SolidTV</name>')
-    // The service finds the app it relaunches by the package plus this name.
-    const service = join(dir, 'service', 'service.js')
-    writeFileSync(service, swap(readFileSync(service, 'utf8'), "packageId + '.moonfin'", "packageId + '.Moonfin'"))
+    config = swap(config, 'id="http://esplay.es/tizen"', 'id="http://esplay.es/tizen-pruebas"')
+    config = swap(config, 'id="EsPlayTVes.EsPlay" package="EsPlayTVes"', 'id="EsPlayTst1.EsPlay" package="EsPlayTst1"')
+    config = swap(config, 'id="EsPlayTVes.service"', 'id="EsPlayTst1.service"')
+    config = swap(config, '<name>EsPlay</name>', '<name>EsPlay Pruebas</name>')
   }
   writeFileSync(join(dir, 'config.xml'), config)
   addOta(dir, [])
-  const name = test ? 'Moonfin SolidTV' : 'Moonfin'
+  const name = test ? 'EsPlay Pruebas' : 'EsPlay'
   rmSync(join(out, `${name}.wgt`), { force: true })
   if (args.includes('--unsigned')) {
     const files = readdirSync(dir, { recursive: true }).filter((f) => statSync(join(dir, f)).isFile())
@@ -135,10 +134,10 @@ if (target === 'webos') {
     writeFileSync(join(out, `${name}.wgt`), zipSync(entries, { level: 9 }))
   } else {
     const tizen = process.env.TIZEN_CLI || join(homedir(), 'tizen-studio', 'tools', 'ide', 'bin', isWindows ? 'tizen.bat' : 'tizen')
-    tool(isWindows ? `"${tizen}"` : tizen, ['package', '-t', 'wgt', '-s', process.env.TIZEN_SIGN_PROFILE || 'Moonfin', '-o', out, '--', dir])
+    tool(isWindows ? `"${tizen}"` : tizen, ['package', '-t', 'wgt', '-s', process.env.TIZEN_SIGN_PROFILE || 'EsPlay', '-o', out, '--', dir])
   }
   // The TV installer fails silently on a space in the file name.
-  const wgt = join(out, test ? 'MoonfinSolidTV.wgt' : `Moonfin_Tizen_Regular_v${version}.wgt`)
+  const wgt = join(out, `${test ? 'EsPlayPruebas' : 'EsPlay'}_Tizen_v${version}.wgt`)
   renameSync(join(out, `${name}.wgt`), wgt)
   console.log(`${wgt} (${sizeOf(wgt)})`)
 }

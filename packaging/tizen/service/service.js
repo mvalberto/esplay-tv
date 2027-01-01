@@ -4,7 +4,7 @@
 /* global tizen, webapis, module */
 
 var packageId = tizen.application.getCurrentApplication().appInfo.packageId;
-var applicationId = packageId + '.moonfin';
+var applicationId = packageId + '.EsPlay';
 var remoteMessagePort;
 
 // A service's own log is hard to get at, so every line also goes to the app.

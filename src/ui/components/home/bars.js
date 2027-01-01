@@ -1,4 +1,4 @@
-import FeaturedBar from './FeaturedBar.jsx'
+import FeaturedBar from '../../../esplay/FeaturedBar.jsx'
 import MakdBar from './MakdBar.jsx'
 import AyaBar from './AyaBar.jsx'
 import GalleryBar from './GalleryBar.jsx'
