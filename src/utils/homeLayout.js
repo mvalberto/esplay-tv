@@ -4,6 +4,7 @@
 // drops a stored homeSections when it gets a homeRowOrder without one, taking every other client's
 // disabled rows and plugin rows with it.
 
+import {esplayHomeRows} from '../esplay/defaults';
 import {PICK_SOURCES, isPickedRow, isSeerrSliderRow, isServerSectionRow, makePickedRow, makeSeerrSliderRow} from './pickedRows';
 
 const official = (id, title, listname, mediatype) => (
@@ -37,7 +38,7 @@ export const CHART_ROWS = [
 	service('tmdb_paramount_plus', 'Paramount+', 'provider_paramount_plus')
 ];
 
-export const DEFAULT_HOME_ROWS = [
+const MOONFIN_HOME_ROWS = [
 	{id: 'resume', name: 'Continue Watching', enabled: true, order: 0},
 	{id: 'nextup', name: 'Next Up', enabled: true, order: 1},
 	{id: 'latest-media', name: 'Recently Added Media', enabled: true, order: 2},
@@ -108,6 +109,8 @@ export const DEFAULT_HOME_ROWS = [
 	{id: 'mdblist_watching_now', name: 'Watching on MDBList', enabled: false, order: 66},
 	...CHART_ROWS.map((row, index) => ({id: row.id, name: row.title, enabled: false, order: 67 + index}))
 ];
+
+export const DEFAULT_HOME_ROWS = esplayHomeRows(MOONFIN_HOME_ROWS);
 
 const TV_TO_SERVER_ROW = {
 	'latest-media': 'latestmedia',

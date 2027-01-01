@@ -1,3 +1,4 @@
+import { findMoonbaseGame } from '../../esplay/romoteGames.js'
 import $L from '../../services/i18n.js'
 import { For, Show, batch, createEffect, createMemo, createSignal, on, onCleanup, onMount, untrack } from 'solid-js'
 import { Dynamic, activeElement } from '@solidtv/solid'
@@ -331,6 +332,12 @@ export default function Details(props) {
         setBackdropShade(b.shade)
         setScrim(b.scrimUrl)
       })
+    }
+    // EsPlay: a ROMote game opens on its game page, the one with Play.
+    if (item.Type === 'Game') {
+      const found = await findMoonbaseGame(item.Id)
+      if (!ctx.alive()) return
+      if (found) return router.to(`/games/item/${encodeURIComponent(found.library.Id)}/${encodeURIComponent(found.game.id)}`, { game: found.game }, { replace: true })
     }
     await whenReady()
     if (!ctx.alive()) return
@@ -1192,6 +1199,7 @@ export default function Details(props) {
     else if (id === 'deleteFiles') modal('openDelete', it)
     else if (id === 'artwork') modal('openArtwork', it)
     else if (id === 'admin') modal('openIdentify', it)
+    else if (id === 'esplayReport') router.to(`/report/${it.Id}`, { item: it })
     else if (id === 'more') modal('openMore', m.behind)
     else if (id === 'personDisplay') modal('openPersonDisplay')
     else if (id === 'keepAsComplete') {

@@ -3,9 +3,8 @@
 // The app is built with PLATFORM=vega TARGET=modern, prepared for life at file:///pkg/assets, and
 // copied into the React Native shell under shell/, which hosts it in the Vega WebView. The shell
 // is then built into a .vpkg with the Vega SDK, so that last step needs `vega` on the PATH. The
-// package is org.moonfin.androidtv, the earlier Moonfin TV app's, so it installs over that app and
-// keeps its storage.
-// MOONFIN_FLAVOR=test makes org.moonfin.solidtv, "Moonfin SolidTV", which installs beside it.
+// package is es.esplay.app, the same as the APK's, so both share one Amazon listing.
+// MOONFIN_FLAVOR=test makes es.esplay.apptest, "EsPlay Pruebas", which installs beside it.
 // --install and --launch with the release identity want MOONFIN_FLAVOR=release spelled out, so a
 // test install never replaces Moonfin by accident.
 //
@@ -31,7 +30,7 @@ const flag = (name) => args.includes(name)
 const option = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : null)
 const flavor = process.env.MOONFIN_FLAVOR || 'release'
 if (flavor !== 'test' && flavor !== 'release') throw new Error(`MOONFIN_FLAVOR is test or release, not ${flavor}`)
-const IDENTITY = flavor === 'test' ? { id: 'org.moonfin.solidtv', title: 'Moonfin SolidTV', file: 'MoonfinSolidTV' } : { id: 'org.moonfin.androidtv', title: 'Moonfin', file: 'Moonfin' }
+const IDENTITY = flavor === 'test' ? { id: 'es.esplay.apptest', title: 'EsPlay Pruebas', file: 'EsPlayPruebas' } : { id: 'es.esplay.app', title: 'EsPlay', file: 'EsPlay' }
 
 const run = (cmd, opts = {}) => {
   console.log(`> ${cmd}`)
@@ -111,7 +110,7 @@ const injectScripts = (dir) => {
   const tags = files.map((file) => `<script src="vega/${file}"></script>`).join('\n    ')
   const indexPath = join(dir, 'index.html')
   // file:// pages fail CORS-mode loads, so drop the crossorigin attributes Vite adds.
-  const html = readFileSync(indexPath, 'utf8').replace(/ crossorigin/g, '')
+  const html = readFileSync(indexPath, 'utf8').replace(/ crossorigin/g, '').replace('<body>', () => `<body>\n${readFileSync(join(ROOT_DIR, 'src/esplay/boot-splash.html'), 'utf8')}`)
   if (!/<script defer src=/.test(html)) throw new Error('No app script in index.html')
   writeFileSync(indexPath, html.replace(/<script defer src=/, `${tags}\n    <script defer src=`))
 }
@@ -199,8 +198,8 @@ const syncManifest = (version) => {
   const updated = manifest
     .replace(/^(version = ")[^"]*(")/m, `$1${version}$2`)
     .replace(/^(title = ")[^"]*(")/m, `$1${IDENTITY.title}$2`)
-    .replace(/^(id = ")org\.moonfin\.[a-z]+(")/m, `$1${IDENTITY.id}$2`)
-    .replace(/^(id = ")org\.moonfin\.[a-z]+\.main(")/m, `$1${IDENTITY.id}.main$2`)
+    .replace(/^(id = ")es\.esplay\.[a-z]+(")/m, `$1${IDENTITY.id}$2`)
+    .replace(/^(id = ")es\.esplay\.[a-z]+\.main(")/m, `$1${IDENTITY.id}.main$2`)
   if (!updated.includes(`id = "${IDENTITY.id}.main"`)) throw new Error('manifest.toml changed shape, its ids were not found')
   if (updated !== manifest) writeFileSync(manifestPath, updated)
   const appJsonPath = join(SHELL_DIR, 'app.json')
@@ -242,7 +241,7 @@ const buildVpkg = (version) => {
 try {
   const { version } = JSON.parse(readFileSync(join(ROOT_DIR, 'package.json'), 'utf8'))
   if ((flag('--install') || flag('--launch')) && flavor === 'release' && process.env.MOONFIN_FLAVOR !== 'release') {
-    throw new Error('--install would replace Moonfin (org.moonfin.androidtv). Set MOONFIN_FLAVOR=test, or MOONFIN_FLAVOR=release to mean it.')
+    throw new Error('--install would replace EsPlay (es.esplay.app). Set MOONFIN_FLAVOR=test, or MOONFIN_FLAVOR=release to mean it.')
   }
   console.log(`Package ${IDENTITY.id} (${flavor})`)
   buildApp()

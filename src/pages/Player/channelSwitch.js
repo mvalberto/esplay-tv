@@ -1,5 +1,6 @@
 import { api as jellyfinApi, getServerUrl } from '../../services/jellyfinApi.js'
 import { createChannelCarouselPrewarm } from '../../services/channelCarouselPrewarm.js'
+import { lineupWith } from '../../esplay/livetv/lineup.js'
 import { channelComparator } from '../../utils/liveTvGuide.js'
 
 // A switch that hasn't started playing by then counts as failed.
@@ -74,8 +75,10 @@ export const createChannelSwitch = ({
       item = next
       api = apiFor(next._serverUrl)
       if (!lineup.some((c) => c.Id === next.Id)) {
-        let list = [next]
-        if (api) {
+        // EsPlay: a channel opened from a tag zaps through that tag's channels.
+        const tagged = lineupWith(next.Id)
+        let list = tagged || [next]
+        if (api && !tagged) {
           try {
             const res = await api.getLiveTvChannels()
             const all = ((res && res.Items) || []).slice().sort(channelComparator(sortBy))

@@ -10,6 +10,7 @@ import { fallbackHex } from '../../ui/components/games/art.js'
 import { fontFor, uiFont } from '../../ui/text.js'
 import { hex } from '../../ui/color.js'
 import { theme } from '../../ui/theme.js'
+import { romoteArt } from '../../esplay/romoteGames.js'
 import * as gamesApi from '../../services/gamesApi.js'
 import * as settings from '../../state/settings.js'
 import { reactive } from '../../state/reactive.js'
@@ -167,7 +168,7 @@ export default function GameSystem(props) {
           index: buildGameIndex(name, g.fileName),
           bg: fallbackHex(g.id),
           image: gamesApi.gameThumbUrl(lib, g.id),
-          contain: gridAspect != null && aspects != null && (aspect == null || boxArtNeedsFill(aspect, geo.cellAspect)),
+          contain: !!romoteArt(g.id) || gridAspect != null && aspects != null && (aspect == null || boxArtNeedsFill(aspect, geo.cellAspect)),
           innerH: geo.coverH + 6 + titleLines(name, geo.coverW) * 22.8,
           raw: g,
         }

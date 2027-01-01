@@ -31,7 +31,8 @@ export const navVisibility = (store, friendsTick = 0, prefs = null) => {
     showGenres: s.showGenresButton !== false,
     showFavorites: s.showFavoritesButton !== false,
     showLiveTv,
-    showSeerr: !kids && !!(seerr.enabled || seerr.issuesOnly) && s.showSeerrButton !== false,
+    // EsPlay: the panel's own requests take Seerr's place, for everyone but kids.
+    showSeerr: !kids,
     showCalendar: !kids && s.showCalendarButton !== false && !!(seerr.pluginInfo && seerr.pluginInfo.calendarAvailable === true),
     showSyncPlay: !kids && s.syncplayEnabled !== false && s.showSyncPlayButton !== false,
     navLibraries,
@@ -71,7 +72,7 @@ export const navEntries = (vis, { side = false, splitLibraries = false, nowPlayi
   add(vis.showFavorites, { key: 'favorites', view: 'favorites', label: $L('Favorites'), icon: 'icons/nav_favorites.webp', route: '/favorites' })
   add(vis.showLiveTv, { key: 'livetv', view: 'livetv', label: $L('Live TV'), icon: 'icons/nav_live_tv.webp', route: '/livetv' })
   add(vis.showSyncPlay && !side, syncPlay)
-  add(vis.showSeerr, { key: 'discover', view: 'seerr', label: vis.seerrLabel, icon: 'icons/nav_seerr.webp', route: '/seerr' })
+  add(vis.showSeerr, { key: 'discover', view: 'seerr', label: $L('Requests'), icon: 'icons/nav_esplay_requests.webp', route: '/requests' })
   add(vis.showCalendar, { key: 'calendar', view: 'calendar', label: $L('Calendar'), icon: 'icons/nav_calendar_month_rounded.webp', route: '/calendar' })
   add(vis.showSyncPlay && side, syncPlay)
   if (vis.showLibraries && (splitLibraries || vis.librariesIndividually)) {

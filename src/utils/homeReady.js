@@ -3,6 +3,8 @@
 const SETTLE_MS = 2000;
 const FALLBACK_MS = 10000;
 
+import {hideBootSplash} from '../esplay/bootSplash.js';
+
 let ready = null;
 let markReady = null;
 let shown = null;
@@ -26,6 +28,7 @@ export const markHomeReady = () => {
 	markReady();
 	whenHomeShown();
 	markShown();
+	hideBootSplash();
 };
 
 let settled = null;

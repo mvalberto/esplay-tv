@@ -6,6 +6,8 @@ import * as settings from '../settings.js'
 import { getStore } from '../store.js'
 import { shell, shellApp } from './shellState.js'
 
+const CHECKS_RELEASES = false
+
 let info = null
 let timer = null
 
@@ -21,6 +23,8 @@ export const releaseNotes = () => (info ? formatReleaseNotes(info.releaseNotes) 
 // Called whenever the sign-in or the setting changes.
 export const scheduleUpdateCheck = () => {
   clearTimeout(timer)
+  // EsPlay doesn't look for updates in Moonfin's releases: the store updates the app.
+  if (!CHECKS_RELEASES) return
   const store = getStore()
   if (!store || !store.authenticated || settings.get('updateNotificationsEnabled') === false) {
     offer(null)

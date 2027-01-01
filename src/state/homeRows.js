@@ -395,9 +395,11 @@ const LOADERS = {
   livetv: async (ctx) => {
     const lib = ctx.allLibs.find((l) => String(l.CollectionType || '').toLowerCase() === 'livetv')
     if (!lib) return []
+    // EsPlay: the channel tags, after the live TV page itself.
+    const tags = itemsOf(await api.getLiveTvChannelTags().catch(() => null)).filter((tag) => tag && tag.Id)
     const items = [
-      { ...lib, Name: $L('Guide'), Type: 'CollectionFolder', isLibraryTile: true },
-      { Id: 'livetv-recordings', Name: $L('Recordings'), Type: 'CollectionFolder', isRecordingsShortcut: true },
+      { ...lib, Name: $L('Live TV'), Type: 'CollectionFolder', isLibraryTile: true },
+      ...tags.map((tag) => ({ Id: tag.Id, Name: tag.Name, Type: 'CollectionFolder', ImageTags: tag.ImageTags || {}, isLibraryTile: true, esplayTagId: tag.Id })),
     ]
     return [row('livetv', $L('Live TV'), items, 'landscape', { isLiveTvRow: true })]
   },

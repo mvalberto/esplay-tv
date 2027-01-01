@@ -518,7 +518,8 @@ const makeActions = (page, data) => {
       page.$router.to('/setup')
     },
     // Seven presses of the Version row open After Hours.
-    pressVersion: () => import('../AfterHours/trigger.js').then((m) => m.pressVersion()),
+    // EsPlay leaves Moonfin's hidden arcade out.
+    pressVersion: () => {},
     // The Device Probe is a page the Xbox build puts beside the app (xbox/probe.mjs). It's only
     // offered to a signed in user, since its report goes to the server.
     openDeviceProbe: isXbox() && getServerUrl() && getApiKey() ? () => import('../../utils/deviceProbe.js').then((m) => m.openDeviceProbe()) : null,

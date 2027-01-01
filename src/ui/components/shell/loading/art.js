@@ -15,8 +15,8 @@ const once = (key, make) => (cache[key] !== undefined ? cache[key] : (cache[key]
 // The spinner's arc fades in from nothing to purple over its first stretch, then turns cyan
 // toward the head. Past the head, the round end caps included, it stays cyan.
 const SWEEP = Math.PI * 1.35
-const PURPLE = [170, 92, 195]
-const CYAN = [0, 164, 220]
+const PURPLE = [122, 10, 10]
+const CYAN = [231, 20, 20]
 const arcColor = (t) => {
   if (t > 1) return [CYAN[0], CYAN[1], CYAN[2], 1]
   if (t < 0.45) return [PURPLE[0], PURPLE[1], PURPLE[2], t / 0.45]

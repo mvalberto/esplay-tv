@@ -28,7 +28,7 @@ const cell = (p, kind = 'program') => ({ kind, start: Math.max(ws, Date.parse(p.
 const [live] = cellModels([cell(prog(ws - 30 * 60000, 60))], ws, now, 'No program data')
 assert.equal(live.marker.length, 1)
 assert.equal(live.progress.length, 1)
-assert.equal(live.bg, '#00a4dc24')
+assert.equal(live.bg, '#e7141424')
 assert.equal(live.title[0].lines, 2)
 // An episode line takes the second line, so the title stays on one.
 const [ep] = cellModels([cell(prog(ws + 60 * 60000, 60, { EpisodeTitle: 'Pilot' }))], ws, now, 'No program data')

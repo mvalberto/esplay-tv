@@ -20,6 +20,8 @@ import * as settings from '../../../state/settings.js'
 import { resolveOverlayColor } from '../../../theme/overlayColors.js'
 import { mediaBarTree } from '../../../state/themeTrees.js'
 
+import { newestFeatured } from '../../../esplay/mediaBar.js'
+
 const POOL_SIZE = 40
 const FIELDS = 'PrimaryImageAspectRatio,Overview,Genres,ProviderIds,RemoteTrailers,OfficialRating,ChildCount,Taglines,DateCreated,DateLastMediaAdded,PremiereDate'
 const INCLUDE_TYPES = { movies: 'Movie', tv: 'Series' }
@@ -363,6 +365,10 @@ export const loadFeaturedItems = async () => {
     matchesContentType(item, s.featuredContentType) &&
     withoutExcludedGenres([item], s.excludedGenres).length > 0 &&
     withoutBlockedOrUnrated([item], parental).length > 0
+  if (!isKidsMode(s)) {
+    const newest = await newestFeatured(api, count, fields, isUsable)
+    if (newest.length) return newest
+  }
   const pickFrom = (pool) => followedFirst(shuffle(pool.filter(isUsable)), followed).slice(0, count)
 
   let items = []

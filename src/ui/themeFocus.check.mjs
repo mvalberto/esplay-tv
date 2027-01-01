@@ -22,10 +22,11 @@ const use = (id, focusBorderColor = '') => {
   return theme()
 }
 
-// Moonfin's and Neon Pulse's Focus Color is their accent, so a ring on an accent mark takes the page's ink.
+// EsPlay's Focus Color is a light grey over its red accent, so a ring on an accent mark keeps it.
 let t = use('moonfin')
-assert.equal(t.focus, t.accent)
-assert.equal(t.focusOnAccent, t.onBackground)
+assert.equal(t.focus, '#bcbcbcff')
+assert.equal(t.focusOnAccent, t.focus)
+// Neon Pulse's Focus Color is its accent, so a ring on an accent mark takes the page's ink.
 t = use('neon_pulse')
 assert.equal(t.focus, t.accent)
 assert.equal(t.focusOnAccent, t.onBackground)
@@ -37,8 +38,8 @@ assert.equal(t.focusOnAccent, t.focus)
 t = use('moonfin', '#ff9800')
 assert.equal(t.focusOnAccent, '#ff9800ff')
 
-// Core's grid button reads Moonfin's cyan as dark, so its ink is white. A bright orange takes black.
-assert.equal(use('moonfin').onFocus, '#ffffffff')
+// EsPlay's light grey takes black ink, as a bright orange does.
+assert.equal(use('moonfin').onFocus, '#000000ff')
 assert.equal(use('moonfin', '#ff9800').onFocus, '#000000ff')
 assert.equal(use('moonfin', '#ffffff').onFocus, '#000000ff')
 

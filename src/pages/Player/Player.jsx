@@ -2766,10 +2766,10 @@ export default function Player(props) {
     await stopSession()
     const history = router.history
     const prev = history[history.length - 1]
-    if (prev && prev.path === '/livetv') router.back()
+    if (prev && prev.path === '/livetv/guide') router.back()
     else {
       router.currentRoute.options.inHistory = false
-      router.to('/livetv')
+      router.to('/livetv/guide')
     }
   }
   // Asks the server for the channel again on the route the recovery picked, once the stop has freed the tuner.

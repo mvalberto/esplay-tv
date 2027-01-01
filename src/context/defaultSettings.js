@@ -1,5 +1,6 @@
 // Kept apart from the platform storage layer so a plain unit test can import the defaults.
 import {DEFAULT_HOME_ROWS} from '../utils/homeLayout';
+import {ESPLAY_DEFAULTS} from '../esplay/defaults';
 
 export const defaultSettings = {
 	preferTranscode: false,
@@ -473,3 +474,5 @@ export const defaultSettings = {
 	// webOS only, and kept on the TV rather than synced.
 	keepDevModeAlive: true
 };
+
+Object.assign(defaultSettings, ESPLAY_DEFAULTS);

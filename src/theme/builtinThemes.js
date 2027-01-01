@@ -227,7 +227,7 @@ export default {
 	"moonfin": {
 		"schemaVersion": 2,
 		"id": "moonfin",
-		"displayName": "Moonfin",
+		"displayName": "EsPlay",
 		"colors": {
 			"background": "#FF101010",
 			"onBackground": "#FFFFFFFF",
@@ -235,30 +235,30 @@ export default {
 			"onSurface": "#FFFFFFFF",
 			"surfaceVariant": "#FF252525",
 			"scrim": "#CC000000",
-			"accent": "#FF00A4DC",
+			"accent": "#FFE71414",
 			"onAccent": "#FFFFFFFF",
 			"buttonNormal": "#FF2A2A2A",
 			"buttonFocused": "#FFFFFFFF",
 			"buttonDisabled": "#FF1E1E1E",
-			"buttonActive": "#FF00A4DC",
+			"buttonActive": "#FFE71414",
 			"onButtonNormal": "#FFFFFFFF",
-			"onButtonFocused": "#FF00A4DC",
+			"onButtonFocused": "#FF101010",
 			"onButtonDisabled": "#FF666666",
 			"inputBackground": "#FF2A2A2A",
 			"inputFocused": "#FF2A2A2A",
 			"inputBorder": "#FF404040",
-			"inputBorderFocused": "#FF00A4DC",
+			"inputBorderFocused": "#FFE71414",
 			"rangeTrack": "#FF404040",
-			"rangeProgress": "#FF00A4DC",
-			"rangeThumb": "#FF00A4DC",
+			"rangeProgress": "#FFE71414",
+			"rangeThumb": "#FFE71414",
 			"seekbarBuffered": "#CC404040",
-			"badgeBackground": "#FF00A4DC",
+			"badgeBackground": "#FFE71414",
 			"onBadge": "#FFFFFFFF",
-			"badgeUnplayed": "#FF00A4DC",
+			"badgeUnplayed": "#FFE71414",
 			"badgeWatched": "#FF4CAF50",
 			"recordingActive": "#FFF44336",
 			"recordingScheduled": "#FFFF9800",
-			"accentSecondary": "#FF00F0FF"
+			"accentSecondary": "#FFFF5A5A"
 		},
 		"borders": {
 			"cardBorder": {
@@ -270,7 +270,7 @@ export default {
 				"width": 1
 			},
 			"focusBorder": {
-				"color": "#FF00A4DC",
+				"color": "#FFBCBCBC",
 				"width": 2
 			},
 			"cardRadius": 8,

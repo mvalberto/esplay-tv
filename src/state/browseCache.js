@@ -221,6 +221,8 @@ const stripItemForCache = (item) => ({
   _serverId: item._serverId,
   isLibraryTile: item.isLibraryTile,
   isRecordingsShortcut: item.isRecordingsShortcut,
+  esplayTagId: item.esplayTagId,
+  ChannelPrimaryImageTag: item.ChannelPrimaryImageTag,
   // A merged library's tile and a card several servers hold, from merged libraries.
   _imageItemId: item._imageItemId,
   _mergedType: item._mergedType,

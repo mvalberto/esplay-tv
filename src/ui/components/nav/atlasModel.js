@@ -26,7 +26,7 @@ const itemsOf = (r) => (Array.isArray(r) ? r : (r && r.Items) || [])
 export const atlasLinks = (kind, entry, allLibraries) => {
   const go = (label, target) => ({ label, target })
   if (kind === 'libraries') return entry.libraries.map((lib) => go(lib.label, lib))
-  if (kind === 'livetv') return [go($L('Guide'), { route: '/livetv', view: 'livetv' }), go($L('Recordings'), { route: '/recordings' })]
+  if (kind === 'livetv') return [go($L('Guide'), { route: '/livetv/guide', view: 'livetv' }), go($L('Recordings'), { route: '/recordings' })]
   if (kind === 'discover') {
     // Silo with requests off has no Discover or trending titles, only the Issues tab the entry opens.
     if (seerrState().issuesOnly) return [go($L('Issues'), { route: '/seerr/requests', view: 'seerr' })]

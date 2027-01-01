@@ -8,6 +8,7 @@ import {legacyAuthHeader} from '../utils/serverRoutes';
 import {corsFreeFetch, platformFetch} from './secureFetch';
 import {fetchWithTimeout} from '../utils/fetchTimeout';
 import {findPlexMoonbase, plexMoonbaseBase} from './plexMoonbase';
+import {romoteArt, withRomote} from '../esplay/romoteGames.js';
 
 // A stable per-user id for the global settings blob, since settings aren't per game.
 const SETTINGS_ID = 'moonfin-global';
@@ -52,13 +53,13 @@ export const getLibraries = async () => {
 };
 export const getSystems = (libraryId) => jsonRequest(`${enc(libraryId)}/Systems`);
 export const getGames = (libraryId, system) =>
-	jsonRequest(`${enc(libraryId)}/Games${system ? `?system=${enc(system)}` : ''}`);
+	jsonRequest(`${enc(libraryId)}/Games${system ? `?system=${enc(system)}` : ''}`).then(withRomote);
 // A library's newest games, by date added or, when released is true, by release year. A server
 // without the route answers with an error.
 export const getRecentGames = (libraryId, released = false, limit = 16) =>
-	jsonRequest(`${enc(libraryId)}/Recent?sort=${released ? 'released' : 'added'}&limit=${limit}`);
+	jsonRequest(`${enc(libraryId)}/Recent?sort=${released ? 'released' : 'added'}&limit=${limit}`).then(withRomote);
 export const getGame = (libraryId, gameId) =>
-	jsonRequest(`${enc(libraryId)}/Games/${enc(gameId)}`);
+	jsonRequest(`${enc(libraryId)}/Games/${enc(gameId)}`).then(withRomote);
 // Pins the current user's core for an arcade game and returns the game as it now plays.
 export const setGameCoreOverride = (libraryId, gameId, core) =>
 	jsonRequest(`${enc(libraryId)}/Games/${enc(gameId)}/Core`, {method: 'PUT', body: {core}});
@@ -67,6 +68,7 @@ export const setGameCoreOverride = (libraryId, gameId, core) =>
 // kind defaults to boxart but also accepts snap or title.
 export const gameThumbUrl = (libraryId, gameId, kind = 'boxart') => {
 	if (!libraryId || !gameId) return null;
+	if (kind === 'boxart' && romoteArt(gameId)) return romoteArt(gameId);
 	const token = getApiKey();
 	const auth = token ? `&${getTokenParam()}=${enc(token)}` : '';
 	return `${base()}/Moonfin/Games/${enc(libraryId)}/Thumb/${enc(gameId)}?type=${enc(kind)}${auth}`;

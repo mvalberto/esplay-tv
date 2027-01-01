@@ -1,3 +1,4 @@
+import {serverGenres, withMergedGenres, withSpanishGenres} from '../esplay/genreMerge.js';
 import packageJson from '../../package.json';
 import {buildQueryString} from '../utils/urlCompat';
 import {normalizeServerUrl} from '../utils/serverUrl';
@@ -17,11 +18,11 @@ import {readStudioRow} from '../utils/studioRowSort';
 const APP_VERSION = packageJson.version;
 
 const PLATFORM_IDENTITY = {
-	tizen: {appName: 'Moonfin for Tizen', deviceName: 'Samsung Smart TV', tag: 'tizen'},
+	tizen: {appName: 'EsPlay for Samsung TV', deviceName: 'Samsung Smart TV', tag: 'tizen'},
 	roku: {appName: 'Moonfin for Roku', deviceName: 'Roku', tag: 'roku'},
-	vega: {appName: 'Moonfin for Fire TV', deviceName: 'Fire TV', tag: 'vega'},
-	webos: {appName: 'Moonfin for webOS', deviceName: 'LG Smart TV', tag: 'webos'},
-	xbox: {appName: 'Moonfin for Xbox', deviceName: 'Xbox', tag: 'xbox'}
+	vega: {appName: 'EsPlay for Fire TV', deviceName: 'Fire TV', tag: 'vega'},
+	webos: {appName: 'EsPlay for LG TV', deviceName: 'LG Smart TV', tag: 'webos'},
+	xbox: {appName: 'EsPlay for Xbox', deviceName: 'Xbox', tag: 'xbox'}
 };
 const {appName: APP_NAME, deviceName: DEVICE_NAME, tag: platformTag} = PLATFORM_IDENTITY[getPlatform()] || PLATFORM_IDENTITY.webos;
 
@@ -181,7 +182,8 @@ const homeNextUpQuery = (seriesId, maxDays, type) => {
 const randomItemTypes = (contentType) => ({movies: 'Movie', tv: 'Series'}[contentType] || 'Movie,Series');
 
 // Emby reads its own name for keeping a collection's titles under it.
-const itemsQueryFor = (params, type) => {
+const itemsQueryFor = (asked, type) => {
+	const params = asked.Genres ? {...asked, Genres: serverGenres(asked.Genres)} : asked;
 	if (type !== 'emby' || !('CollapseBoxSetItems' in params)) return params;
 	const {CollapseBoxSetItems, ...rest} = params;
 	return {...rest, GroupItemsIntoCollections: CollapseBoxSetItems};
@@ -293,7 +295,7 @@ const request = async (endpoint, options = {}) => {
 
 	const text = await response.text();
 	if (!text) return null;
-	return JSON.parse(text);
+	return withSpanishGenres(JSON.parse(text));
 };
 
 let userRead = null;
@@ -580,6 +582,63 @@ const ratingCallsVia = (send, type) => {
 	};
 };
 
+// EsPlay: what airs now in channel order, like Emby's own apps. The recommended list ranks it
+// by what each user watches most. Each program brings its channel's name, number and logo, and
+// more channels are asked for than shown since some have no guide.
+const airingInChannelOrder = async (limit) => {
+	const result = await request(`/LiveTv/Channels?UserId=${currentUser}&AddCurrentProgram=true&EnableImageTypes=Primary&ImageTypeLimit=1&EnableTotalRecordCount=false&Limit=${limit * 4}`);
+	const Items = [];
+	for (const channel of result?.Items || []) {
+		const program = channel.CurrentProgram;
+		if (!program) continue;
+		Items.push({
+			...program,
+			ChannelId: program.ChannelId || channel.Id,
+			ChannelName: program.ChannelName || channel.Name,
+			ChannelNumber: program.ChannelNumber || channel.ChannelNumber,
+			ChannelPrimaryImageTag: program.ChannelPrimaryImageTag || channel.ImageTags?.Primary
+		});
+		if (Items.length >= limit) break;
+	}
+	// A user whose first channels have no guide (on ep02 the list can open with hundreds of them)
+	// still gets what airs, straight from the guide, with each channel's logo looked up after.
+	if (Items.length < limit) {
+		try {
+			const airing = await request(`/LiveTv/Programs?UserId=${currentUser}&IsAiring=true&Fields=ChannelInfo,Overview&EnableTotalRecordCount=false&Limit=${limit * 2}`);
+			const seen = new Set(Items.map((p) => p.ChannelId));
+			const extra = [];
+			for (const program of airing?.Items || []) {
+				if (!program.ChannelId || seen.has(program.ChannelId)) continue;
+				seen.add(program.ChannelId);
+				extra.push(program);
+				if (Items.length + extra.length >= limit) break;
+			}
+			if (extra.length > 0) {
+				const channels = await request(`/LiveTv/Channels?UserId=${currentUser}&Ids=${extra.map((p) => p.ChannelId).join(',')}&EnableImageTypes=Primary&ImageTypeLimit=1&EnableTotalRecordCount=false`).catch(() => null);
+				const logos = new Map((channels?.Items || []).map((c) => [c.Id, c.ImageTags?.Primary]));
+				for (const program of extra) Items.push({...program, ChannelPrimaryImageTag: logos.get(program.ChannelId)});
+			}
+		} catch (e) {
+			// On now just shows what the channel list found.
+		}
+	}
+	return {Items, TotalRecordCount: Items.length};
+};
+
+// EsPlay: the tags are named "01 TDT|AUTONÓMICOS", "03 CHAMPIONS"..., and the server does not
+// return them in that order. Ones without a number go last, by name.
+const tagNumber = (tag) => {
+	const match = /^(\d+)/.exec(tag?.Name || '');
+	return match ? parseInt(match[1], 10) : Infinity;
+};
+const sortTagsByNumber = (result) => {
+	const items = Array.isArray(result) ? result : result?.Items;
+	if (Array.isArray(items)) {
+		items.sort((a, b) => (tagNumber(a) - tagNumber(b)) || (a?.Name || '').localeCompare(b?.Name || ''));
+	}
+	return result;
+};
+
 export const api = {
 	getPublicInfo: () => request('/System/Info/Public'),
 
@@ -756,7 +815,7 @@ export const api = {
 
 	getGenres: (libraryId, includeItemTypes = 'Movie,Series', sortBy = 'SortName', sortOrder = 'Ascending') => {
 		const params = libraryId ? `&ParentId=${libraryId}` : '';
-		return request(`/Genres?UserId=${currentUser}&SortBy=${encodeURIComponent(sortBy)}&SortOrder=${encodeURIComponent(sortOrder)}&Recursive=true&IncludeItemTypes=${encodeURIComponent(includeItemTypes)}${params}`);
+		return request(`/Genres?UserId=${currentUser}&SortBy=${encodeURIComponent(sortBy)}&SortOrder=${encodeURIComponent(sortOrder)}&Recursive=true&IncludeItemTypes=${encodeURIComponent(includeItemTypes)}${params}`).then(withMergedGenres);
 	},
 
 	getStudioCompanies: (tmdbId, mediaType) =>
@@ -804,7 +863,7 @@ export const api = {
 	getRandomItems: (contentType = 'both', limit = 10, parentId = null, genreName = null, fields = 'PrimaryImageAspectRatio,Overview,Genres,ProviderIds,RemoteTrailers,OfficialRating,ChildCount') => {
 		const includeTypes = randomItemTypes(contentType);
 		const parentParam = parentId ? `&ParentId=${parentId}` : '';
-		const genreParam = genreName ? `&Genres=${encodeURIComponent(genreName)}` : '';
+		const genreParam = genreName ? `&Genres=${encodeURIComponent(serverGenres(genreName))}` : '';
 		return request(`${userRoutes.items()}IncludeItemTypes=${includeTypes}&Recursive=true&SortBy=Random&Limit=${limit}&Fields=${encodeURIComponent(fields)}&HasBackdrop=true&ExcludeItemTypes=BoxSet&CollapseBoxSetItems=false${parentParam}${genreParam}`);
 	},
 
@@ -902,8 +961,29 @@ export const api = {
 	getLiveTvProgram: (programId) =>
 		request(`/LiveTv/Programs/${programId}?UserId=${currentUser}`),
 
-	getLiveTvAiringPrograms: (limit) =>
-		request(`/LiveTv/Programs/Recommended?UserId=${currentUser}&IsAiring=true&Limit=${limit}&Fields=PrimaryImageAspectRatio`),
+	getLiveTvAiringPrograms: (limit) => airingInChannelOrder(limit),
+
+	// EsPlay: Emby's channel tags, a tag's channels with their current program, and one channel's schedule.
+	getLiveTvChannelTags: () =>
+		request(`/LiveTv/ChannelTags?UserId=${currentUser}`).then(sortTagsByNumber),
+
+	// A limit keeps a Home row to its first channels; a tag can hold hundreds.
+	getLiveTvChannelsWithTag: (tagId, limit) =>
+		request(`/LiveTv/Channels?UserId=${currentUser}&TagIds=${encodeURIComponent(tagId)}&AddCurrentProgram=true&EnableUserData=true&Fields=ImageTags,UserData&EnableImageTypes=Primary&ImageTypeLimit=1&EnableTotalRecordCount=false${limit ? `&Limit=${limit}` : ''}`),
+
+	getLiveTvChannelSchedule: (channelId, hours = 24) => {
+		const now = new Date();
+		const params = {
+			UserId: currentUser,
+			ChannelIds: channelId,
+			MinEndDate: now.toISOString(),
+			MaxStartDate: new Date(now.getTime() + hours * 3600000).toISOString(),
+			Fields: 'Overview,Genres,ProductionYear,OfficialRating,CommunityRating,EpisodeTitle',
+			EnableImages: true,
+			SortBy: 'StartDate'
+		};
+		return request(`/LiveTv/Programs?${buildQueryString(params)}`);
+	},
 
 	// The recordings screen asks for one category per call. Without options this is the plain
 	// full listing.
@@ -1235,7 +1315,7 @@ export const createApiForServer = (serverUrl, token, userId, serverTypeOverride 
 
 		const text = await response.text();
 		if (!text) return null;
-		return JSON.parse(text);
+		return withSpanishGenres(JSON.parse(text));
 	};
 
 	return {
@@ -1268,7 +1348,7 @@ export const createApiForServer = (serverUrl, token, userId, serverTypeOverride 
 
 		getGenres: (libraryId, includeItemTypes = 'Movie,Series', sortBy = 'SortName', sortOrder = 'Ascending') => {
 			const params = libraryId ? `&ParentId=${libraryId}` : '';
-			return serverRequest(`/Genres?UserId=${userId}&SortBy=${encodeURIComponent(sortBy)}&SortOrder=${encodeURIComponent(sortOrder)}&Recursive=true&IncludeItemTypes=${encodeURIComponent(includeItemTypes)}${params}`);
+			return serverRequest(`/Genres?UserId=${userId}&SortBy=${encodeURIComponent(sortBy)}&SortOrder=${encodeURIComponent(sortOrder)}&Recursive=true&IncludeItemTypes=${encodeURIComponent(includeItemTypes)}${params}`).then(withMergedGenres);
 		},
 
 		getQueryFilters: (parentId, includeItemTypes) =>
@@ -1306,7 +1386,7 @@ export const createApiForServer = (serverUrl, token, userId, serverTypeOverride 
 		getRandomItems: (contentType = 'both', limit = 10, parentId = null, genreName = null, fields = 'PrimaryImageAspectRatio,Overview,Genres,ProviderIds,OfficialRating,ChildCount') => {
 			const includeTypes = randomItemTypes(contentType);
 			const parentParam = parentId ? `&ParentId=${parentId}` : '';
-			const genreParam = genreName ? `&Genres=${encodeURIComponent(genreName)}` : '';
+			const genreParam = genreName ? `&Genres=${encodeURIComponent(serverGenres(genreName))}` : '';
 			return serverRequest(`${serverUserRoutes.items()}IncludeItemTypes=${includeTypes}&Recursive=true&SortBy=Random&Limit=${limit}&Fields=${encodeURIComponent(fields)}&HasBackdrop=true&ExcludeItemTypes=BoxSet&CollapseBoxSetItems=false${parentParam}${genreParam}`);
 		},
 

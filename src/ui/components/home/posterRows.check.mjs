@@ -75,7 +75,8 @@ assert.equal(episodeArtwork({ ...noSeriesPoster, ImageTags: {}, ParentPrimaryIma
 const program = (ratio) => ({ _serverUrl: 'http://server', Id: 'p1', Type: 'Program', ChannelId: 'c1', Name: 'Show', ImageTags: { Primary: 'p' }, PrimaryImageAspectRatio: ratio })
 const programCard = (ratio, style) => shapeRow({ id: 'onnow', key: 'onnow', type: 'landscape', items: [program(ratio)] }, { style }, { ...classic, homeRowsStyle: style === 'classic' ? 'v1' : 'v2' }).cards[0]
 assert.ok(programCard(1.78, 'classic').w > programCard(1.78, 'classic').h)
-assert.ok(programCard(0.67, 'classic').h > programCard(0.67, 'classic').w)
+// EsPlay draws every program of a Classic row wide.
+assert.ok(programCard(0.67, 'classic').w > programCard(0.67, 'classic').h)
 assert.equal(programCard(1.78, 'modern').fit, true)
 assert.equal(programCard(0.67, 'modern').fit, false)
 

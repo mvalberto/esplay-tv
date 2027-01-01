@@ -189,7 +189,7 @@ const LIBRARY_POSTER_SIZES = ['small', 'medium', 'large', 'extraLarge']
 const FOCUS_COLORS = {
   white: '#ffffff', black: '#000000', gray: '#808080', darkBlue: '#003366', purple: '#6a0dad',
   teal: '#008080', navy: '#000080', charcoal: '#36454f', brown: '#8b4513', darkRed: '#8b0000',
-  darkGreen: '#006400', slate: '#708090', indigo: '#4b0082', moonfinCyan: '#00a4dc',
+  darkGreen: '#006400', slate: '#708090', indigo: '#4b0082', moonfinCyan: '#bcbcbc',
   neonPulseMagenta: '#ff2e92', eightBitGold: '#ffcd75',
 }
 const FOCUS_COLOR_NAMES = Object.keys(FOCUS_COLORS)

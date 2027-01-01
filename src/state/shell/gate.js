@@ -16,6 +16,7 @@ import { shellApp } from './shellState.js'
 
 // How long the wizard waits on the server profile, which would land on top of its answers.
 const PROFILE_WAIT_MS = 3000
+const NO_WIZARD = true
 
 let proof = { userId: null, proved: false }
 
@@ -65,6 +66,8 @@ const checkPin = async () => {
 // that doesn't arrive in time defers the wizard to a later launch. The stored answer comes first,
 // so an account that's set up never waits on the profile.
 const wizardDue = async () => {
+  // EsPlay's looks are set from the start, so the first run wizard never opens.
+  if (NO_WIZARD) return false
   const s = store()
   const active = await getActiveServer().catch(() => null)
   const due = () => shouldRun(active && active.id, s.serverUrl, s.userId).catch(() => false)

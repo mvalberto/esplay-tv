@@ -1,3 +1,4 @@
+import {esplaySchema} from '../../esplay/settingsRows';
 import $L from '../../services/i18n.js';
 import {isSignInPinEnabled} from '../../utils/signInPin.js';
 import {isTrickplayOn} from '../../utils/trickplayLayout.js';
@@ -300,7 +301,7 @@ const pickedLabels = (picked, options, emptyLabel) => {
 	return labels.length > 0 ? labels.join(', ') : emptyLabel;
 };
 
-export const SETTINGS_SCHEMA = [
+const MOONFIN_SCHEMA = [
 	{
 		id: 'account',
 		when: (ctx) => !ctx.settings.kidsModeEnabled,
@@ -1628,6 +1629,8 @@ export const SETTINGS_SCHEMA = [
 		]
 	}
 ];
+
+export const SETTINGS_SCHEMA = esplaySchema(MOONFIN_SCHEMA, KIND);
 
 export const SCHEMA_BY_KEY = SETTINGS_SCHEMA.reduce((acc, category) => {
 	category.subcategories.forEach((sub) => {

@@ -2,6 +2,7 @@
 // store.settingsVersion, which bumps on every change, so a memo or JSX that reads a setting runs
 // again when settings change. Listeners (settingsSync) hear every change except silent ones, which
 // are values pulled from the server.
+import { ESPLAY_FORCED } from '../esplay/defaults.js'
 import { defaultSettings } from '../context/defaultSettings.js'
 import { getFromStorage, saveToStorage } from '../services/storage.js'
 import { withoutRetiredRows } from '../utils/homeLayout.js'
@@ -20,6 +21,17 @@ export const onChange = (fn) => {
 const tell = (keys, options) => {
   if (options && options.silent) return
   listeners.forEach((fn) => fn(keys))
+}
+
+// What the app reads: the stored settings under EsPlay's fixed ones. One object per change.
+let shownOf = null
+let shown = null
+const withForced = () => {
+  if (shownOf !== settings) {
+    shownOf = settings
+    shown = { ...settings, ...ESPLAY_FORCED }
+  }
+  return shown
 }
 
 const track = () => getStore().settingsVersion
@@ -59,11 +71,11 @@ export const loadSettings = async () => {
 
 export const get = (key) => {
   track()
-  return settings[key]
+  return withForced()[key]
 }
 export const all = () => {
   track()
-  return settings
+  return withForced()
 }
 
 const persist = () => {

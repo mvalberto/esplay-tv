@@ -1,5 +1,7 @@
 // The app's $L. Strings come from resources/<locale>/strings.json, which Weblate fills, keyed by
 // the English text. loadStrings runs once before the app launches, so $L stays synchronous.
+import { branded } from '../esplay/brand.js'
+
 let table = {}
 let current = 'en-US'
 
@@ -58,6 +60,9 @@ export const loadStrings = async (locale) => {
       break
     }
   }
+  // EsPlay's own strings and wording go over Weblate's.
+  if (/^es/i.test(current)) table = { ...table, ...(await fetchJson('resources/es/esplay.json')) }
+  Object.keys(table).forEach((key) => (table[key] = branded(key, table[key])))
   return current
 }
 
@@ -69,9 +74,9 @@ export const stringFiles = () => candidates(current).map((name) => `resources/${
 const $L = (str) => {
   if (str && typeof str === 'object') {
     const key = str.key || str.value
-    return table[key] || str.value || key
+    return table[key] || branded(key, str.value || key)
   }
-  return table[str] || str
+  return table[str] || branded(str, str)
 }
 
 export default $L

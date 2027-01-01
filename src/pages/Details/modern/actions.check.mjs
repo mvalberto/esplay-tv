@@ -27,16 +27,16 @@ const ids = (row) => row.buttons.map((b) => b.id)
 
 // Play leads, then the catalog in declaration order with nothing arranged.
 let row = actionRow({ ...base, settings: {} })
-assert.deepEqual(ids(row), ['play', 'audio', 'subtitles', 'trailer', 'watched', 'favorite', 'personalRating', 'playlist', 'collection'])
+assert.deepEqual(ids(row), ['play', 'audio', 'subtitles', 'trailer', 'watched', 'favorite', 'personalRating', 'playlist', 'collection', 'esplayReport'])
 // A saved arrangement moves what it names, a button it doesn't name follows the one declared before
 // it, and hidden buttons go.
 row = actionRow({ ...base, settings: { detailButtonOrderTv: ['trailer', 'audio'], hiddenDetailButtonsTv: ['favorite'] } })
-assert.deepEqual(ids(row), ['play', 'trailer', 'watched', 'personalRating', 'playlist', 'collection', 'audio', 'subtitles'])
+assert.deepEqual(ids(row), ['play', 'trailer', 'watched', 'personalRating', 'playlist', 'collection', 'esplayReport', 'audio', 'subtitles'])
 assert.ok(ids(row).indexOf('favorite') < 0)
 
 // Watch with group comes after Trailer, but never on a book, photo or person.
 row = actionRow({ ...base, settings: {}, inSyncPlayGroup: true })
-assert.deepEqual(ids(row), ['play', 'audio', 'subtitles', 'trailer', 'watchWithGroup', 'watched', 'favorite', 'personalRating', 'playlist', 'collection'])
+assert.deepEqual(ids(row), ['play', 'audio', 'subtitles', 'trailer', 'watchWithGroup', 'watched', 'favorite', 'personalRating', 'playlist', 'collection', 'esplayReport'])
 for (const Type of ['Book', 'Photo', 'Person']) {
   row = actionRow({ ...base, settings: {}, inSyncPlayGroup: true, item: { ...movie, Type } })
   assert.ok(ids(row).indexOf('watchWithGroup') < 0, Type)
@@ -68,7 +68,7 @@ assert.deepEqual(ids(actionRow({ ...person, seerrOnly: true })), ['personDisplay
 // circles and More.
 row = actionRow({ ...base, settings: {} }, { omitTrackButtons: true, buttonCap: 5, overflowAsMenu: true })
 assert.deepEqual(ids(row), ['play', 'trailer', 'watched', 'favorite', 'more'])
-assert.deepEqual(row.behind.map((b) => b.id), ['personalRating', 'playlist', 'collection'])
+assert.deepEqual(row.behind.map((b) => b.id), ['personalRating', 'playlist', 'collection', 'esplayReport'])
 const late = actionRow({ ...base, settings: {}, seerr: { ...idle, showsRequest: true, offersRequest: true } }, { omitTrackButtons: true, buttonCap: 5, overflowAsMenu: true })
 assert.equal(late.buttons[1].id, 'seerrRequest')
 assert.equal(late.buttons[retainedIndex(late.buttons, row.buttons, 1)].id, 'trailer')
@@ -100,7 +100,7 @@ assert.ok(ids(actionRow({ ...base, seerrOnly: true, serverName: 'Basement', sett
 const stream = (Type, DisplayTitle) => ({ Type, DisplayTitle })
 const sourced = { ...movie, LocalTrailerCount: 0, UserData: { Played: true }, MediaSources: [{ Name: '4K', MediaStreams: [stream('Audio', 'English'), stream('Audio', 'French'), stream('Subtitle', 'Danish')] }] }
 const classic = classicActions({ ...base, item: sourced, hasMultipleVersions: true, canChangeArtwork: true, settings: {} }, { version: 0, audio: 1, subtitle: -1 })
-assert.deepEqual(ids(classic), ['play', 'version', 'audio', 'subtitles', 'trailer', 'watched', 'favorite', 'personalRating', 'playlist', 'collection'])
+assert.deepEqual(ids(classic), ['play', 'version', 'audio', 'subtitles', 'trailer', 'watched', 'favorite', 'personalRating', 'playlist', 'collection', 'esplayReport'])
 assert.deepEqual(classic.buttons.slice(1, 4).map((b) => b.detail), ['4K', 'French', 'Off'])
 assert.equal(classic.buttons[5].state, 'watched')
 assert.ok(ids(classicActions({ ...base, item: { ...sourced, Type: 'Series' }, settings: {} }, { version: 0, audio: 0, subtitle: 0 })).indexOf('trailer') >= 0)

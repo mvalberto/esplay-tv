@@ -19,7 +19,7 @@ export const isBuiltInThemeId = (id) => builtInThemeIds.has(id);
 
 // The Focus Color a built-in pick writes, the picker's and sync's named colors: moonfinCyan,
 // neonPulseMagenta, white and eightBitGold.
-const BUILT_IN_FOCUS_COLORS = {moonfin: '#00a4dc', neon_pulse: '#ff2e92', glass: '#ffffff', '8bit_hero': '#ffcd75'};
+const BUILT_IN_FOCUS_COLORS = {moonfin: '#bcbcbc', neon_pulse: '#ff2e92', glass: '#ffffff', '8bit_hero': '#ffcd75'};
 export const builtInFocusColor = (id) => BUILT_IN_FOCUS_COLORS[id];
 
 export const getAvailableThemes = () => ({

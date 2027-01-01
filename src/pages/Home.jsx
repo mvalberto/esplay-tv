@@ -802,6 +802,7 @@ function FullHome(props) {
     rowPreview.stop('select')
     const it = card.raw || {}
     if (it.isRecordingsShortcut) router.to('/recordings')
+    else if (it.esplayTagId) router.to('/livetv', { tagId: it.esplayTagId })
     else if (it.isLibraryTile) {
       store.navSection = it.Id
       router.to(routeForLibrary(it), { library: it })

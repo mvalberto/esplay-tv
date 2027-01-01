@@ -71,6 +71,7 @@ const catalogue = (p) => {
       { id: 'seerrManage', when: sr.showsManage, icon: 'manageRequests', label: $L('Manage Requests') },
       { id: 'seerrSwapRelease', when: sr.showsSwapRelease, icon: 'swapRelease', label: $L('Get a different release') },
     ] },
+    { id: 'esplayReport', icon: 'reportIssue', label: $L('Report a problem'), when: ['Movie', 'Series', 'Season', 'Episode'].indexOf(t) >= 0 },
     { id: 'keepAsComplete', icon: 'keepAsComplete', label: $L('Keep as Complete'), when: p.canKeepAsComplete },
     { id: 'addToMyRecordings', icon: 'watchlist', label: $L('Add to My Recordings'), when: p.canClaimRecording },
     { id: 'admin', icon: 'admin', label: $L('Admin Controls'), when: p.canIdentify },

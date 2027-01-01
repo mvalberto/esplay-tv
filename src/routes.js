@@ -11,7 +11,11 @@ import PinGate from './pages/Shell/PinGate.jsx'
 // signed-in launch never shows sign-in or the setup wizard, so they load lazily too. App's Quick
 // Look draws this same Details, and App loads it in the background once Home has shown.
 export const Details = lazy(() => import('./pages/Details/Details.jsx'))
-const Login = lazy(() => import('./pages/Login.jsx'))
+const Login = lazy(() => import('./esplay/Login.jsx'))
+const EsplayLiveTV = lazy(() => import('./esplay/livetv/LiveTV.jsx'))
+const EsplayRequests = lazy(() => import('./esplay/requests/Requests.jsx'))
+const EsplayReport = lazy(() => import('./esplay/requests/Report.jsx'))
+const EsplayChannel = lazy(() => import('./esplay/livetv/Channel.jsx'))
 const SetupWizard = lazy(() => import('./pages/Shell/SetupWizard.jsx'))
 
 const Trailer = lazy(() => import('./pages/Details/Trailer.jsx'))
@@ -65,7 +69,11 @@ defineRoutes([
   { path: '/seerr/browse/:kind/:mediatype/:itemid', component: SeerrBrowse, keepAlive: true },
   { path: '/settings', component: Settings },
   { path: '/player/:id', component: Player },
-  { path: '/livetv', component: LiveTV, keepAlive: true },
+  { path: '/livetv', component: EsplayLiveTV, keepAlive: true },
+  { path: '/livetv/channel/:id', component: EsplayChannel, keepAlive: true },
+  { path: '/requests', component: EsplayRequests, keepAlive: true },
+  { path: '/report/:id', component: EsplayReport },
+  { path: '/livetv/guide', component: LiveTV, keepAlive: true },
   { path: '/recordings', component: Recordings, keepAlive: true },
   { path: '/music/:id', component: MusicLibrary, keepAlive: true },
   { path: '/album/:id', component: Details, keepAlive: true },
