@@ -222,7 +222,8 @@ export default function FeaturedBar(props) {
       </text>
 
       <view x={x()} y={marksY()} alpha={count() > 1 ? 1 : 0}>
-        <Index each={marks()}>{(m) => <view x={m().x} width={m().w} height={6} borderRadius={3} color="#ffffff47" />}</Index>
+        {/* In a view of their own, or they would be drawn over the red. */}
+        <view><Index each={marks()}>{(m) => <view x={m().x} width={m().w} height={6} borderRadius={3} color="#ffffff47" />}</Index></view>
         <view x={cur() * (MARK + 8)} width={Math.max(1, filled())} height={6} borderRadius={3} color={hex(RED)} />
         <Text x={count() * (MARK + 8) + MARK_ON - MARK + 14} y={-11} text={`${cur() + 1} / ${count()}`} size={20} color="#8a8a92ff" />
       </view>
